@@ -1,6 +1,6 @@
 {
-	"name": "scroll-hook",
-	"version": "0.1.0",
+	"name": "advanced-advanced-scroll-hook",
+	"version": "0.1.1",
 	"description": "A lightweight React hook for scroll tracking and snapping.",
 	"type": "module",
 	"main": "./dist/index.js",
@@ -27,13 +27,13 @@
 	"license": "MIT",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/gaomeng1900/scroll-hook.git"
+		"url": "git+https://github.com/gaomeng1900/advanced-scroll-hook.git"
 	},
-	"homepage": "https://gaomeng1900.github.io/scroll-hook",
+	"homepage": "https://gaomeng1900.github.io/advanced-scroll-hook",
 	"scripts": {
 		"dev": "vite --config vite.demo.config.ts",
 		"build": "npm run build:lib && npm run build:demo",
-		"build:lib": "tsc -b && vite build --config vite.lib.config.ts",
+		"build:lib": "vite build --config vite.lib.config.ts",
 		"build:demo": "vite build --config vite.demo.config.ts",
 		"preview": "vite preview --config vite.demo.config.ts",
 		"lint": "eslint .",

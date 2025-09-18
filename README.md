@@ -1,7 +1,7 @@
-# scroll-hook
+# advanced-scroll-hook
 
-[![npm version](https://badge.fury.io/js/scroll-hook.svg)](https://badge.fury.io/js/scroll-hook)
-[![CI/CD](https://github.com/gaomeng1900/scroll-hook/actions/workflows/ci.yml/badge.svg)](https://github.com/gaomeng1900/scroll-hook/actions/workflows/ci.yml)
+[![npm version](https://badge.fury.io/js/advanced-scroll-hook.svg)](https://badge.fury.io/js/advanced-scroll-hook)
+[![CI/CD](https://github.com/gaomeng1900/advanced-scroll-hook/actions/workflows/ci.yml/badge.svg)](https://github.com/gaomeng1900/advanced-scroll-hook/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 A powerful React hook for advanced scroll tracking, control, and animations. Perfect for creating scroll-based interactions, progress indicators, parallax effects, and intelligent scroll snapping.
@@ -19,13 +19,13 @@ A powerful React hook for advanced scroll tracking, control, and animations. Per
 ## Installation
 
 ```bash
-npm install scroll-hook
+npm install advanced-scroll-hook
 ```
 
 ## Quick Start
 
 ```tsx
-import { useScroll } from 'scroll-hook'
+import { useScroll } from 'advanced-scroll-hook'
 
 function MyComponent() {
   const { scrollData, setScroll } = useScroll()
@@ -77,7 +77,7 @@ interface UseScrollReturn {
 ### Basic Usage
 
 ```tsx
-import { useScroll } from 'scroll-hook'
+import { useScroll } from 'advanced-scroll-hook'
 
 function ScrollProgress() {
   const { scrollData } = useScroll()
