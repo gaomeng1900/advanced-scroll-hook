@@ -1,7 +1,7 @@
-# use-scroll
+# fancy-scroll
 
-[![npm version](https://badge.fury.io/js/use-scroll.svg)](https://badge.fury.io/js/use-scroll)
-[![CI/CD](https://github.com/gaomeng1900/use-scroll/actions/workflows/ci.yml/badge.svg)](https://github.com/gaomeng1900/use-scroll/actions/workflows/ci.yml)
+[![npm version](https://badge.fury.io/js/fancy-scroll.svg)](https://badge.fury.io/js/fancy-scroll)
+[![CI/CD](https://github.com/gaomeng1900/fancy-scroll/actions/workflows/ci.yml/badge.svg)](https://github.com/gaomeng1900/fancy-scroll/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 A powerful React hook for advanced scroll tracking, control, and animations. Perfect for creating scroll-based interactions, progress indicators, parallax effects, and intelligent scroll snapping.
@@ -19,13 +19,13 @@ A powerful React hook for advanced scroll tracking, control, and animations. Per
 ## Installation
 
 ```bash
-npm install use-scroll
+npm install fancy-scroll
 ```
 
 ## Quick Start
 
 ```tsx
-import { useScroll } from 'use-scroll'
+import { useScroll } from 'fancy-scroll'
 
 function MyComponent() {
   const { scrollData, setScroll } = useScroll()
@@ -77,7 +77,7 @@ interface UseScrollReturn {
 ### Basic Usage
 
 ```tsx
-import { useScroll } from 'use-scroll'
+import { useScroll } from 'fancy-scroll'
 
 function ScrollProgress() {
   const { scrollData } = useScroll()
