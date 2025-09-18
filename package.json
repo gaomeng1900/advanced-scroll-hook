@@ -1,13 +1,42 @@
 {
 	"name": "use-scroll",
-	"private": true,
-	"version": "0.0.0",
+	"version": "0.1.0",
+	"description": "A lightweight, performant React hook for tracking scroll position and state",
 	"type": "module",
+	"main": "./dist/index.js",
+	"module": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"import": "./dist/index.js",
+			"types": "./dist/index.d.ts"
+		}
+	},
+	"files": [
+		"dist"
+	],
+	"keywords": [
+		"react",
+		"hook",
+		"scroll",
+		"position",
+		"typescript",
+		"lightweight"
+	],
+	"author": "Your Name",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/gaomeng1900/use-scroll.git"
+	},
+	"homepage": "https://gaomeng1900.github.io/use-scroll",
 	"scripts": {
-		"dev": "vite",
-		"build": "tsc -b && vite build",
+		"dev": "vite --config vite.demo.config.ts",
+		"build": "npm run build:lib && npm run build:demo",
+		"build:lib": "tsc -b && vite build --config vite.lib.config.ts",
+		"build:demo": "vite build --config vite.demo.config.ts",
+		"preview": "vite preview --config vite.demo.config.ts",
 		"lint": "eslint .",
-		"preview": "vite preview",
 		"prepare": "husky"
 	},
 	"dependencies": {
