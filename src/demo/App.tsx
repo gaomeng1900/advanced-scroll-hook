@@ -861,16 +861,6 @@ function KeyDivDemo() {
 		}
 	}, [calculateScrollRange])
 
-	// 调试信息
-	console.log('KeyDivDemo Debug (getBoundingClientRect):', {
-		windowHeight: window.innerHeight,
-		...scrollRange,
-		currentScrollY: scrollData.scrollY,
-		percent: scrollData.percent,
-		range: scrollRange.endHeight - scrollRange.startHeight,
-		progress: scrollData.scrollY - scrollRange.startHeight,
-	})
-
 	return (
 		<div className="min-h-screen">
 			{/* 固定的状态显示面板 */}

@@ -1,5 +1,5 @@
 {
-	"name": "fancy-scroll",
+	"name": "scroll-hook",
 	"version": "0.1.0",
 	"description": "A lightweight React hook for scroll tracking and snapping.",
 	"type": "module",
@@ -27,9 +27,9 @@
 	"license": "MIT",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/gaomeng1900/fancy-scroll.git"
+		"url": "git+https://github.com/gaomeng1900/scroll-hook.git"
 	},
-	"homepage": "https://gaomeng1900.github.io/fancy-scroll",
+	"homepage": "https://gaomeng1900.github.io/scroll-hook",
 	"scripts": {
 		"dev": "vite --config vite.demo.config.ts",
 		"build": "npm run build:lib && npm run build:demo",
