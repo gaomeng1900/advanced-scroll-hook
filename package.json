@@ -39,10 +39,12 @@
 		"lint": "eslint .",
 		"prepare": "husky"
 	},
-	"dependencies": {
-		"chalk": "^5.6.2"
+	"peerDependencies": {
+		"react": ">=18.0.0",
+		"react-dom": ">=18.0.0"
 	},
 	"devDependencies": {
+		"chalk": "^5.6.2",
 		"@tailwindcss/vite": "^4.1.13",
 		"react": "^19.1.1",
 		"react-dom": "^19.1.1",
