@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useScroll } from '../lib'
 
-type DemoType = 'basic' | 'keyDiv'
+type DemoType = 'basic' | 'keyDiv' | 'threePages'
 
 // 基础 Demo 组件
 function BasicDemo() {
@@ -190,6 +190,255 @@ function BasicDemo() {
 					</p>
 				</div>
 			</footer>
+		</div>
+	)
+}
+
+// 三页分页 Demo 组件
+function ThreePagesDemo() {
+	const keyDivRef = useRef<HTMLDivElement>(null)
+
+	// 使用 getBoundingClientRect 直接获取关键 div 的位置
+	const calculateScrollRange = useCallback(() => {
+		if (!keyDivRef.current) return { startHeight: 0, endHeight: 1000 }
+
+		const rect = keyDivRef.current.getBoundingClientRect()
+		const currentScrollY = window.scrollY
+
+		// 关键 div 上边缘在文档中的绝对位置
+		const keyDivTop = rect.top + currentScrollY
+
+		// startHeight: 关键 div 上边缘贴住屏幕上边缘时的滚动位置
+		const startHeight = keyDivTop
+
+		// endHeight: 关键 div 下边缘贴住屏幕下边缘时的滚动位置
+		const endHeight = keyDivTop + rect.height - window.innerHeight
+
+		return {
+			startHeight,
+			endHeight,
+			keyDivTop,
+			keyDivHeight: rect.height,
+			currentScrollY,
+		}
+	}, [])
+
+	const [scrollRange, setScrollRange] = useState(() => calculateScrollRange())
+
+	const { scrollData, percentToScrollHeight, setScroll } = useScroll({
+		startHeight: scrollRange.startHeight,
+		endHeight: scrollRange.endHeight,
+	})
+
+	// 在组件挂载后和窗口变化时重新计算范围
+	useEffect(() => {
+		const updateRange = () => setScrollRange(calculateScrollRange())
+
+		const timer = setTimeout(updateRange, 100) // 等待DOM渲染完成
+		window.addEventListener('resize', updateRange)
+
+		return () => {
+			clearTimeout(timer)
+			window.removeEventListener('resize', updateRange)
+		}
+	}, [calculateScrollRange])
+
+	// 计算当前页面
+	const getCurrentPage = (percent: number) => {
+		if (percent < 0.3333) return 1
+		if (percent < 0.6666) return 2
+		return 3
+	}
+
+	const currentPage = getCurrentPage(scrollData.percent)
+
+	// 页面跳转函数
+	const goToPage = (page: number) => {
+		let targetPercent: number
+		switch (page) {
+			case 1:
+				targetPercent = 0 // 0%
+				break
+			case 2:
+				targetPercent = 0.5 // 50%
+				break
+			case 3:
+				targetPercent = 1 // 100%
+				break
+			default:
+				return
+		}
+		const targetHeight = percentToScrollHeight(targetPercent)
+		setScroll(targetHeight, true)
+	}
+
+	// 页面内容配置
+	const pages = [
+		{
+			id: 1,
+			title: '第一页',
+			subtitle: '欢迎来到滚动世界',
+			content: '这是第一页的内容。当滚动百分比小于 33.33% 时显示此页面。',
+			bgColor: 'from-blue-400 to-blue-600',
+			textColor: 'text-blue-50',
+		},
+		{
+			id: 2,
+			title: '第二页',
+			subtitle: '探索更多可能',
+			content: '这是第二页的内容。当滚动百分比在 33.33% 到 66.66% 之间时显示此页面。',
+			bgColor: 'from-purple-400 to-purple-600',
+			textColor: 'text-purple-50',
+		},
+		{
+			id: 3,
+			title: '第三页',
+			subtitle: '到达终点',
+			content: '这是第三页的内容。当滚动百分比大于等于 66.66% 时显示此页面。',
+			bgColor: 'from-green-400 to-green-600',
+			textColor: 'text-green-50',
+		},
+	]
+
+	const currentPageData = pages[currentPage - 1]
+
+	return (
+		<div className="min-h-screen">
+			{/* 固定的状态显示面板 */}
+			<div className="fixed top-20 right-4 bg-white shadow-lg rounded-lg p-4 z-10 max-w-sm">
+				<h3 className="font-bold mb-2">Three Pages Status</h3>
+				<div className="text-sm space-y-1">
+					<div>Position: {Math.round(scrollData.scrollY)}px</div>
+					<div>Percent: {(scrollData.percent * 100).toFixed(1)}%</div>
+					<div>Current Page: {currentPage}</div>
+					<div>Direction: {scrollData.direction}</div>
+					<div>Scrolling: {scrollData.isScrolling ? 'Yes' : 'No'}</div>
+				</div>
+
+				{/* 页码导航 */}
+				<div className="mt-4">
+					<h4 className="text-sm font-semibold mb-2">页面导航</h4>
+					<div className="flex space-x-1">
+						{[1, 2, 3].map((page) => (
+							<button
+								key={page}
+								onClick={() => goToPage(page)}
+								className={`w-8 h-8 rounded-full text-xs font-medium transition-colors ${
+									currentPage === page
+										? 'bg-blue-500 text-white'
+										: 'bg-gray-200 text-gray-600 hover:bg-gray-300'
+								}`}
+							>
+								{page}
+							</button>
+						))}
+					</div>
+					<div className="text-xs text-gray-500 mt-2">点击页码跳转到对应位置</div>
+				</div>
+			</div>
+
+			{/* 进度条 */}
+			<div className="fixed top-16 left-0 w-full h-1 bg-gray-200 z-20">
+				<div
+					className="h-full bg-gradient-to-r from-blue-500 via-purple-500 to-green-500 transition-all duration-100"
+					style={{ width: `${scrollData.percent * 100}%` }}
+				/>
+			</div>
+
+			<header className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-8">
+				<h1 className="text-4xl font-bold">Three Pages Demo</h1>
+				<p className="mt-2 text-indigo-100">
+					Scroll-based three-page navigation with smooth transitions
+				</p>
+			</header>
+
+			{/* 前置占位 div - 110vh */}
+			<div className="bg-gray-100 flex items-center justify-center" style={{ height: '110vh' }}>
+				<div className="text-center">
+					<h2 className="text-2xl font-bold text-gray-700">前置占位区域</h2>
+					<p className="text-gray-600 mt-2">110vh 高度</p>
+					<p className="text-sm text-gray-500 mt-4">滚动到关键区域开始三页切换</p>
+				</div>
+			</div>
+
+			{/* 关键 div - 300vh */}
+			<div
+				ref={keyDivRef}
+				className={`bg-gradient-to-b ${currentPageData.bgColor} relative transition-all duration-500`}
+				style={{ height: '300vh' }}
+			>
+				{/* 关键 div 内的内容 */}
+				<div className="sticky top-0 h-screen flex items-center justify-center">
+					<div
+						className={`text-center bg-white/10 backdrop-blur-sm rounded-lg p-12 shadow-2xl transition-all duration-300 ${currentPageData.textColor}`}
+						style={{
+							transform: `scale(${0.9 + (scrollData.percent % (1 / 3)) * 0.3})`,
+						}}
+					>
+						<div className="mb-6">
+							<div className="text-8xl font-bold mb-2">{currentPage}</div>
+							<div className="text-2xl font-light opacity-80">/ 3</div>
+						</div>
+
+						<h2 className="text-4xl font-bold mb-4">{currentPageData.title}</h2>
+						<p className="text-xl mb-6 opacity-90">{currentPageData.subtitle}</p>
+						<p className="text-lg leading-relaxed max-w-md mx-auto opacity-80">
+							{currentPageData.content}
+						</p>
+
+						{/* 页面进度指示器 */}
+						<div className="mt-8 flex justify-center space-x-3">
+							{pages.map((page) => (
+								<button
+									key={page.id}
+									onClick={() => goToPage(page.id)}
+									className={`w-3 h-3 rounded-full transition-all duration-300 cursor-pointer ${
+										currentPage === page.id ? 'bg-white scale-125' : 'bg-white/40 hover:bg-white/60'
+									}`}
+									title={`跳转到${page.title}`}
+								/>
+							))}
+						</div>
+
+						{/* 滚动百分比显示 */}
+						<div className="mt-6 text-sm opacity-60">
+							滚动进度: {(scrollData.percent * 100).toFixed(1)}%
+						</div>
+
+						{/* 页面范围提示 */}
+						<div className="mt-2 text-xs opacity-50">
+							{currentPage === 1 && '< 33.33%'}
+							{currentPage === 2 && '33.33% ~ 66.66%'}
+							{currentPage === 3 && '≥ 66.66%'}
+						</div>
+					</div>
+				</div>
+
+				{/* 背景装饰动画 */}
+				<div className="absolute inset-0 pointer-events-none overflow-hidden">
+					{Array.from({ length: 15 }, (_, i) => (
+						<div
+							key={i}
+							className="absolute w-4 h-4 bg-white/20 rounded-full"
+							style={{
+								left: `${(i * 7) % 100}%`,
+								top: `${(i * 13) % 100}%`,
+								transform: `translateY(${scrollData.percent * 200 - 100}px) rotate(${scrollData.percent * 360}deg)`,
+								animationDelay: `${i * 0.1}s`,
+							}}
+						/>
+					))}
+				</div>
+			</div>
+
+			{/* 后置占位 div - 110vh */}
+			<div className="bg-gray-200 flex items-center justify-center" style={{ height: '110vh' }}>
+				<div className="text-center">
+					<h2 className="text-2xl font-bold text-gray-700">后置占位区域</h2>
+					<p className="text-gray-600 mt-2">110vh 高度</p>
+					<p className="text-sm text-gray-500 mt-4">三页演示结束</p>
+				</div>
+			</div>
 		</div>
 	)
 }
@@ -462,6 +711,7 @@ function App() {
 	const demos = [
 		{ id: 'basic' as const, title: 'Basic Demo', description: '基础滚动监听和控制功能' },
 		{ id: 'keyDiv' as const, title: 'Key Div Demo', description: '关键 div 的自定义范围滚动监听' },
+		{ id: 'threePages' as const, title: 'Three Pages Demo', description: '三页分页滚动演示' },
 	]
 
 	return (
@@ -497,6 +747,7 @@ function App() {
 			<div className="pt-16">
 				{currentDemo === 'basic' && <BasicDemo />}
 				{currentDemo === 'keyDiv' && <KeyDivDemo />}
+				{currentDemo === 'threePages' && <ThreePagesDemo />}
 			</div>
 		</div>
 	)
