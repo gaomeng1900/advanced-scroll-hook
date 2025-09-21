@@ -1,6 +1,6 @@
 {
-	"name": "advanced-advanced-scroll-hook",
-	"version": "0.1.1",
+	"name": "advanced-scroll-hook",
+	"version": "0.1.2",
 	"description": "A lightweight React hook for scroll tracking and snapping.",
 	"type": "module",
 	"main": "./dist/index.js",

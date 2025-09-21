@@ -11,6 +11,7 @@ export interface ScrollData {
 	percent: number // 当前百分比 (可以为负值或大于1)
 	direction: 'up' | 'down' | 'none' // 滚动方向
 	isScrolling: boolean // 是否正在滚动
+	event?: Event // 原生滚动事件对象
 }
 
 export interface UseScrollReturn {
@@ -29,6 +30,7 @@ export function useScroll(options: UseScrollOptions = {}): UseScrollReturn {
 		percent: 0,
 		direction: 'none',
 		isScrolling: false,
+		event: undefined,
 	})
 
 	// 引用管理
@@ -114,51 +116,56 @@ export function useScroll(options: UseScrollOptions = {}): UseScrollReturn {
 	)
 
 	// 处理滚动事件
-	const handleScroll = useCallback(() => {
-		// 如果是程序触发的滚动，忽略
-		if (isSetScrolling.current) return
+	const handleScroll = useCallback(
+		(event: Event) => {
+			// 如果是程序触发的滚动，忽略
+			if (isSetScrolling.current) return
 
-		if (rafId.current) {
-			cancelAnimationFrame(rafId.current)
-		}
-
-		rafId.current = requestAnimationFrame(() => {
-			const { scrollY } = getScrollInfo()
-			const percent = calculatePercent(scrollY)
-
-			// 计算滚动方向
-			let direction: 'up' | 'down' | 'none' = 'none'
-			if (scrollY > lastScrollY.current) {
-				direction = 'down'
-			} else if (scrollY < lastScrollY.current) {
-				direction = 'up'
+			if (rafId.current) {
+				cancelAnimationFrame(rafId.current)
 			}
 
-			lastScrollY.current = scrollY
+			rafId.current = requestAnimationFrame(() => {
+				const { scrollY } = getScrollInfo()
+				const percent = calculatePercent(scrollY)
 
-			// 更新滚动状态
-			setScrollData((prev) => ({
-				...prev,
-				scrollY,
-				percent,
-				direction,
-				isScrolling: true,
-			}))
+				// 计算滚动方向
+				let direction: 'up' | 'down' | 'none' = 'none'
+				if (scrollY > lastScrollY.current) {
+					direction = 'down'
+				} else if (scrollY < lastScrollY.current) {
+					direction = 'up'
+				}
 
-			// 清除之前的定时器
-			if (scrollTimeout.current) {
-				clearTimeout(scrollTimeout.current)
-			}
+				lastScrollY.current = scrollY
 
-			// 设置滚动结束检测
-			scrollTimeout.current = setTimeout(() => {
+				// 更新滚动状态
 				setScrollData((prev) => ({
 					...prev,
-					isScrolling: false,
+					scrollY,
+					percent,
+					direction,
+					isScrolling: true,
+					event,
 				}))
-			}, 150)
-		})
-	}, [getScrollInfo, calculatePercent])
+
+				// 清除之前的定时器
+				if (scrollTimeout.current) {
+					clearTimeout(scrollTimeout.current)
+				}
+
+				// 设置滚动结束检测
+				scrollTimeout.current = setTimeout(() => {
+					setScrollData((prev) => ({
+						...prev,
+						isScrolling: false,
+						event: undefined, // 滚动结束时清除 event
+					}))
+				}, 150)
+			})
+		},
+		[getScrollInfo, calculatePercent]
+	)
 
 	// 处理窗口大小变化
 	const handleResize = useCallback(() => {
@@ -170,6 +177,7 @@ export function useScroll(options: UseScrollOptions = {}): UseScrollReturn {
 			...prev,
 			scrollY,
 			percent,
+			event: undefined, // resize 时清除 event
 		}))
 	}, [getScrollInfo, calculatePercent])
 
@@ -187,6 +195,7 @@ export function useScroll(options: UseScrollOptions = {}): UseScrollReturn {
 			percent,
 			direction: 'none',
 			isScrolling: false,
+			event: undefined,
 		})
 
 		// 添加事件监听
